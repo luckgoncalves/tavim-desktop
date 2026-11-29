@@ -101,7 +101,7 @@ echo "    -> $(ls -lh "$MODEL" | awk '{print $5, $NF}')"
 # 5) Ícones + build
 # ---------------------------------------------------------------------------
 echo "==> Gerando ícones…"
-cargo tauri icon src-tauri/icons/icon.png >/dev/null
+cargo tauri icon src-tauri/icons/source-icon.png >/dev/null
 
 echo "==> Compilando o app (pode levar ~10 min na primeira vez)…"
 cargo tauri build

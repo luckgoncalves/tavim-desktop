@@ -6,3 +6,7 @@
 /src-tauri/onnxruntime/*.so
 /src-tauri/onnxruntime/*.dll
 /src-tauri/models/*.onnx
+
+# icones gerados pelo cargo tauri icon (regerados no build); versiona so a fonte
+/src-tauri/icons/*
+!/src-tauri/icons/source-icon.png
