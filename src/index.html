@@ -4,28 +4,40 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Tavim</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <header class="top">
-      <div class="brand">
-        <svg class="mk" viewBox="0 0 128 128" aria-hidden="true">
-          <rect x="8" y="8" width="112" height="112" rx="23" fill="#f5b041" />
-          <g fill="#0b0f14">
-            <rect x="24.5" y="50" width="9" height="28" rx="4.5" />
-            <rect x="41.5" y="37" width="9" height="54" rx="4.5" />
-            <rect x="59.5" y="25" width="9" height="78" rx="4.5" />
-            <rect x="76.5" y="39.5" width="9" height="49" rx="4.5" />
-            <rect x="94" y="52" width="9" height="24" rx="4.5" />
-          </g>
-        </svg>
-        tavim
+    <!-- Cabeçalho do resultado (aparece depois de separar) -->
+    <header class="top" id="appHeader" hidden>
+      <button class="back" id="newSong" aria-label="Separar outra música">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
+        <span>Nova música</span>
+      </button>
+      <div class="logo" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 128 128"><g fill="#0b0f14"><rect x="24.5" y="50" width="9" height="28" rx="4.5"/><rect x="41.5" y="37" width="9" height="54" rx="4.5"/><rect x="59.5" y="25" width="9" height="78" rx="4.5"/><rect x="76.5" y="39.5" width="9" height="49" rx="4.5"/><rect x="94" y="52" width="9" height="24" rx="4.5"/></g></svg>
       </div>
-      <div class="sub" id="providers"></div>
+      <div class="titlewrap">
+        <h1 id="songTitle">Música</h1>
+        <div class="chips" id="headChips"></div>
+      </div>
+      <div class="exp-wrap">
+        <button class="btn-primary" id="exportBtn" aria-haspopup="menu" aria-expanded="false">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
+          Exportar
+        </button>
+        <div class="exp-menu" id="exportMenu" role="menu" hidden></div>
+      </div>
     </header>
 
-    <main>
-      <section class="card">
+    <main id="main">
+      <!-- Setup -->
+      <section class="card" id="setupCard">
+        <div class="brand setup-brand">
+          <svg class="mk" viewBox="0 0 128 128" aria-hidden="true"><rect x="8" y="8" width="112" height="112" rx="23" fill="#f5b041"/><g fill="#0b0f14"><rect x="24.5" y="50" width="9" height="28" rx="4.5"/><rect x="41.5" y="37" width="9" height="54" rx="4.5"/><rect x="59.5" y="25" width="9" height="78" rx="4.5"/><rect x="76.5" y="39.5" width="9" height="49" rx="4.5"/><rect x="94" y="52" width="9" height="24" rx="4.5"/></g></svg>
+          <span>tavim</span>
+        </div>
         <div class="row">
           <div class="pick">
             <button id="pickAudio" class="btn">Escolher música</button>
@@ -36,7 +48,6 @@
             <span class="file" id="modelName">nenhum modelo</span>
           </div>
         </div>
-
         <div class="opts">
           <span class="lbl">Refinar:</span>
           <label><input type="checkbox" value="drums" checked /> bateria</label>
@@ -45,43 +56,62 @@
           <label><input type="checkbox" value="vocals" checked /> voz</label>
           <label class="cpu"><input type="checkbox" id="cpu" /> forçar CPU</label>
         </div>
-
         <button id="run" class="btn run" disabled>Separar</button>
       </section>
 
+      <!-- Progresso -->
       <section class="card progress hidden" id="progressCard">
         <div class="status" id="status">—</div>
         <div class="bar"><div class="fill" id="fill"></div></div>
         <pre class="log" id="log"></pre>
       </section>
 
-      <section class="card results hidden" id="resultsCard">
-        <div class="done" id="doneLine"></div>
-        <div class="mixer-head">
-          <h2>Mixer</h2>
-          <span class="an-status" id="mixerStatus" hidden>carregando faixas…</span>
-        </div>
-        <div id="mixer" class="tracks"></div>
-      </section>
+      <!-- Resultado: cifra/tab/notas + mixer -->
+      <div class="layout hidden" id="resultsLayout">
+        <div class="maincol">
+          <nav class="tabs" id="mainTabs" role="tablist" aria-label="Seções da música">
+            <button role="tab" data-p="cifra" aria-selected="true">Cifra</button>
+            <button role="tab" data-p="tab" aria-selected="false">Tablatura</button>
+            <button role="tab" data-p="notas" aria-selected="false">Notas</button>
+          </nav>
 
-      <section class="card an hidden" id="analysisCard">
-        <div class="an-head">
-          <h2>Análise</h2>
-          <span class="an-status" id="anStatus">analisando…</span>
+          <section class="card panel" id="panelCifra">
+            <div class="an-status" id="anStatus">analisando…</div>
+            <div class="nowchord" id="nowChord" hidden>
+              <span class="cur" id="nowCur">—</span>
+              <div class="nxt"><span>próximo</span><b id="nowNext">—</b></div>
+              <span class="spacer"></span>
+              <span class="nowhint">Dê play: o acorde da hora aparece aqui. Clique num compasso pra pular até ele.</span>
+            </div>
+            <div class="bars" id="cifraBars"></div>
+            <div class="shapes-wrap" id="shapesWrap" hidden>
+              <div class="shapes-title">Desenhos no violão</div>
+              <div class="shapes" id="cifraShapes"></div>
+            </div>
+          </section>
+
+          <section class="card panel hidden" id="panelTab">
+            <div class="tabbox"><pre id="tabPre"></pre></div>
+          </section>
+
+          <section class="card panel hidden" id="panelNotas">
+            <div id="notasBox"></div>
+          </section>
         </div>
-        <div class="an-meta" id="anMeta"></div>
-        <div class="an-tabs" id="anTabs">
-          <button class="tab active" data-p="cifra">Cifra</button>
-          <button class="tab" data-p="tab">Tablatura</button>
-          <button class="tab" data-p="notas">Notas</button>
-        </div>
-        <pre class="an-pre" id="panel-cifra"></pre>
-        <pre class="an-pre hidden" id="panel-tab"></pre>
-        <div class="an-pre hidden" id="panel-notas"></div>
-        <div class="an-dl" id="anDownloads"></div>
-      </section>
+
+        <aside class="side">
+          <section class="card" id="mixerCard">
+            <div class="mixer-head">
+              <h2>Mixer</h2>
+              <span class="an-status" id="mixerStatus" hidden>carregando faixas…</span>
+            </div>
+            <div id="mixer" class="tracks"></div>
+          </section>
+        </aside>
+      </div>
     </main>
 
+    <!-- Player fixo no rodapé -->
     <div class="playerbar" id="playerBar" role="region" aria-label="Controles de reprodução" hidden>
       <div class="pb-inner">
         <div class="pb-ctrls">
@@ -98,6 +128,9 @@
           <button class="pb-icon" id="pbFwd" aria-label="Avançar 5 segundos">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
           </button>
+        </div>
+        <div class="pb-now" id="pbNow">
+          <span class="pb-chord" id="pbChordBox" hidden>Acorde <b id="pbChord">—</b></span>
         </div>
         <div class="pb-seek">
           <span class="time" id="pbTime">0:00</span>

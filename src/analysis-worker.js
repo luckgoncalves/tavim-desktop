@@ -3,7 +3,8 @@
 import { decodeWav, encodeWav } from './engine/wav.js';
 import { runAnalysis, SR } from './engine/pipeline.js';
 import { TUNINGS, assignPositions, timedTabLayout, renderTimedTab } from './engine/tab.js';
-import { renderChordSheet, chordLabel, useFlats } from './engine/chords.js';
+import { renderChordSheet, chordLabel, useFlats, chordBars, usedChords } from './engine/chords.js';
+import { guitarShape } from './engine/chord-shapes.js';
 import { writeMidi, GM } from './engine/midi.js';
 import { clickPlan, renderClick } from './engine/click.js';
 
@@ -61,6 +62,25 @@ async function analyze(stemsBuffers) {
     click = encodeWav([renderClick(plan, duration, SR)], SR);
   }
 
+  // Cifra estruturada (compassos), acordes no tempo e desenhos de acorde — pra UI rica
+  const bars = chordBars(result.chords || [], beats);
+  const cifraBars = bars.map((bar, i) => ({
+    num: i + 1,
+    start: bar.beats[0] ? bar.beats[0].t : bar.start,
+    cells: bar.beats.map((b) => (b.chord ? chordLabel(b.chord, { flats }) : null)),
+  }));
+  const chordsTimed = (result.chords || [])
+    .filter((c) => c.quality !== 'N')
+    .map((c) => ({ label: chordLabel(c, { flats }), start: c.start, end: c.end }));
+  const shapes = usedChords(result.chords || []).map((c) => {
+    const sh = guitarShape(c.root, c.quality);
+    return {
+      label: chordLabel({ root: c.root, quality: c.quality, bass: null }, { flats }),
+      frets: sh ? sh.frets : null,
+      barre: sh ? sh.barre : null,
+    };
+  });
+
   const payload = {
     type: 'done',
     bpm: beat?.bpm ?? null,
@@ -73,6 +93,9 @@ async function analyze(stemsBuffers) {
     notes: result.notes,
     cifraText,
     tabText,
+    cifraBars,
+    chordsTimed,
+    shapes,
     midi: midi.buffer,
     click,
   };
