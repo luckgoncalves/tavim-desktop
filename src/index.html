@@ -47,6 +47,23 @@
         <div class="done" id="doneLine"></div>
         <div id="stems"></div>
       </section>
+
+      <section class="card an hidden" id="analysisCard">
+        <div class="an-head">
+          <h2>Análise</h2>
+          <span class="an-status" id="anStatus">analisando…</span>
+        </div>
+        <div class="an-meta" id="anMeta"></div>
+        <div class="an-tabs" id="anTabs">
+          <button class="tab active" data-p="cifra">Cifra</button>
+          <button class="tab" data-p="tab">Tablatura</button>
+          <button class="tab" data-p="notas">Notas</button>
+        </div>
+        <pre class="an-pre" id="panel-cifra"></pre>
+        <pre class="an-pre hidden" id="panel-tab"></pre>
+        <div class="an-pre hidden" id="panel-notas"></div>
+        <div class="an-dl" id="anDownloads"></div>
+      </section>
     </main>
 
     <script src="app.js"></script>
