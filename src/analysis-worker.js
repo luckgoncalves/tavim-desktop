@@ -63,8 +63,8 @@ async function analyze(stemsBuffers) {
   }
 
   // Cifra estruturada (compassos), acordes no tempo e desenhos de acorde — pra UI rica
-  const bars = chordBars(result.chords || [], beats);
-  const cifraBars = bars.map((bar, i) => ({
+  const chBars = chordBars(result.chords || [], beats);
+  const cifraBars = chBars.map((bar, i) => ({
     num: i + 1,
     start: bar.beats[0] ? bar.beats[0].t : bar.start,
     cells: bar.beats.map((b) => (b.chord ? chordLabel(b.chord, { flats }) : null)),

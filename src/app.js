@@ -84,7 +84,7 @@ let curBar = -1;
 
 function getWorker() {
   if (!analysisWorker) {
-    analysisWorker = new Worker("analysis-worker.js", { type: "module" });
+    analysisWorker = new Worker("analysis-worker.bundle.js");
     analysisWorker.onmessage = onAnalysis;
     analysisWorker.onerror = (e) => setAnStatus("erro no worker: " + (e.message || e.filename || "desconhecido"), true);
   }
