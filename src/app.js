@@ -276,7 +276,17 @@ $("mainTabs").addEventListener("click", (e) => {
   const b = e.target.closest("button[data-p]");
   if (!b) return;
   document.querySelectorAll("#mainTabs button").forEach((t) => t.setAttribute("aria-selected", t === b));
-  for (const p of ["cifra", "tab", "notas"]) $("panel" + p[0].toUpperCase() + p.slice(1)).classList.toggle("hidden", p !== b.dataset.p);
+  for (const p of ["cifra", "tab"]) $("panel" + p[0].toUpperCase() + p.slice(1)).classList.toggle("hidden", p !== b.dataset.p);
+});
+
+// Tablatura <-> Notas (mesma linha do baixo, formatos diferentes)
+$("tabViews").addEventListener("click", (e) => {
+  const b = e.target.closest(".seg-btn");
+  if (!b) return;
+  const notas = b.dataset.v === "notas";
+  document.querySelectorAll("#tabViews .seg-btn").forEach((x) => x.classList.toggle("active", x === b));
+  $("tabView").classList.toggle("hidden", notas);
+  $("notasView").classList.toggle("hidden", !notas);
 });
 
 $("notasBox").addEventListener("click", (e) => {

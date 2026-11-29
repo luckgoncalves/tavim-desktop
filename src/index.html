@@ -72,7 +72,6 @@
           <nav class="tabs" id="mainTabs" role="tablist" aria-label="Seções da música">
             <button role="tab" data-p="cifra" aria-selected="true">Cifra</button>
             <button role="tab" data-p="tab" aria-selected="false">Tablatura</button>
-            <button role="tab" data-p="notas" aria-selected="false">Notas</button>
           </nav>
 
           <section class="card panel" id="panelCifra">
@@ -101,11 +100,12 @@
           </section>
 
           <section class="card panel hidden" id="panelTab">
-            <div class="tabbox"><pre id="tabPre"></pre></div>
-          </section>
-
-          <section class="card panel hidden" id="panelNotas">
-            <div id="notasBox"></div>
+            <div class="seg" id="tabViews">
+              <button class="seg-btn active" data-v="tab">Tablatura</button>
+              <button class="seg-btn" data-v="notas">Notas</button>
+            </div>
+            <div id="tabView"><div class="tabbox"><pre id="tabPre"></pre></div></div>
+            <div id="notasView" class="hidden"><div id="notasBox"></div></div>
           </section>
         </div>
 
