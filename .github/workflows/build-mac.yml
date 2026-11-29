@@ -10,7 +10,7 @@ on:
 
 jobs:
   build:
-    runs-on: macos-14 # Apple Silicon (arm64), igual ao seu M1 — grátis em repo público
+    runs-on: macos-13 # Intel: arm64 não é liberado nesta conta; .dmg roda no M1 via Rosetta
     steps:
       - uses: actions/checkout@v4
 
@@ -23,15 +23,15 @@ jobs:
       - name: Instalar Tauri CLI
         run: cargo install tauri-cli --version '^2.0' --locked
 
-      - name: Baixar o ONNX Runtime (macOS arm64, com CoreML)
+      - name: Baixar o ONNX Runtime (macOS x86_64, com CoreML)
         run: |
           URL=$(curl -sL https://api.github.com/repos/microsoft/onnxruntime/releases/latest \
-            | grep browser_download_url | grep 'osx-arm64' | grep '.tgz' | head -1 | cut -d '"' -f4)
+            | grep browser_download_url | grep 'osx-x86_64' | grep '.tgz' | head -1 | cut -d '"' -f4)
           echo "baixando $URL"
           curl -L -o ort.tgz "$URL"
           tar xzf ort.tgz
           mkdir -p src-tauri/onnxruntime
-          cp onnxruntime-osx-arm64-*/lib/libonnxruntime*.dylib src-tauri/onnxruntime/libonnxruntime.dylib
+          cp onnxruntime-osx-x86_64-*/lib/libonnxruntime*.dylib src-tauri/onnxruntime/libonnxruntime.dylib
           ls -la src-tauri/onnxruntime
 
       - name: Baixar o modelo principal (htdemucs 4 faixas)
