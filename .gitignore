@@ -1,0 +1,8 @@
+/src-tauri/target
+/engine/target
+/src-tauri/gen
+# recursos grandes baixados no build (não versionar)
+/src-tauri/onnxruntime/*.dylib
+/src-tauri/onnxruntime/*.so
+/src-tauri/onnxruntime/*.dll
+/src-tauri/models/*.onnx

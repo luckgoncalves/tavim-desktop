@@ -1,0 +1,31 @@
+[package]
+name = "tavim-engine"
+version = "0.1.0"
+edition = "2021"
+description = "Motor de separação de stems do Tavim — htdemucs via ONNX Runtime (fp32), porte fiel do pipeline demucs-web"
+
+[dependencies]
+# load-dynamic: não baixa/embute o ONNX Runtime no build; carrega libonnxruntime em runtime
+# (aponte com ORT_DYLIB_PATH). Assim o projeto compila sem rede e você escolhe o runtime da máquina.
+ort = { version = "=2.0.0-rc.10", default-features = false, features = ["load-dynamic", "std", "ndarray", "half"] }
+ndarray = "0.16"
+hound = "3.5"
+half = "2"
+# decodificação de mp3/m4a/flac/wav/ogg direto (sem precisar converter pra WAV antes)
+symphonia = { version = "=0.5.4", features = ["mp3", "aac", "isomp4", "alac", "flac", "pcm", "adpcm", "vorbis", "ogg", "wav", "aiff"] }
+
+# macOS (Apple Silicon/Intel): CoreML entra por padrão — vem com o ONNX Runtime do mac, sem SDK extra.
+[target.'cfg(target_os = "macos")'.dependencies]
+ort = { version = "=2.0.0-rc.10", default-features = false, features = ["coreml"] }
+
+# EPs que precisam de toolkit/driver → opt-in por feature, pra não quebrar o build de quem não tem:
+#   NVIDIA:  cargo build --release --features cuda      (ou tensorrt)
+#   Windows: cargo build --release --features directml
+[features]
+cuda = ["ort/cuda"]
+tensorrt = ["ort/tensorrt"]
+directml = ["ort/directml"]
+
+[profile.release]
+opt-level = 3
+lto = true

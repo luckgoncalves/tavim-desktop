@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tavim</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand"><span class="mk">♪</span> tavim</div>
+      <div class="sub" id="providers"></div>
+    </header>
+
+    <main>
+      <section class="card">
+        <div class="row">
+          <div class="pick">
+            <button id="pickAudio" class="btn">Escolher música</button>
+            <span class="file" id="audioName">nenhum arquivo</span>
+          </div>
+          <div class="pick">
+            <button id="pickModel" class="btn ghost">Escolher modelo (.onnx)</button>
+            <span class="file" id="modelName">nenhum modelo</span>
+          </div>
+        </div>
+
+        <div class="opts">
+          <span class="lbl">Refinar:</span>
+          <label><input type="checkbox" value="drums" checked /> bateria</label>
+          <label><input type="checkbox" value="bass" checked /> baixo</label>
+          <label><input type="checkbox" value="other" checked /> outros</label>
+          <label><input type="checkbox" value="vocals" checked /> voz</label>
+          <label class="cpu"><input type="checkbox" id="cpu" /> forçar CPU</label>
+        </div>
+
+        <button id="run" class="btn run" disabled>Separar</button>
+      </section>
+
+      <section class="card progress hidden" id="progressCard">
+        <div class="status" id="status">—</div>
+        <div class="bar"><div class="fill" id="fill"></div></div>
+        <pre class="log" id="log"></pre>
+      </section>
+
+      <section class="card results hidden" id="resultsCard">
+        <div class="done" id="doneLine"></div>
+        <div id="stems"></div>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
