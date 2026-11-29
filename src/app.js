@@ -158,24 +158,31 @@ function renderCifra(m) {
   });
 
   // desenhos de acorde
-  const sw = $("shapesWrap");
-  const shapes = m.shapes || [];
-  if (shapes.length) {
-    const sbox = $("cifraShapes");
-    sbox.innerHTML = "";
-    for (const s of shapes) {
-      const d = document.createElement("div");
-      d.className = "shape";
-      d.appendChild(drawShape(s.frets, s.barre));
-      const b = document.createElement("b");
-      b.textContent = s.label;
-      d.appendChild(b);
-      sbox.appendChild(d);
-    }
-    sw.hidden = false;
-  } else sw.hidden = true;
+  const sbox = $("cifraShapes");
+  sbox.innerHTML = "";
+  for (const s of m.shapes || []) {
+    const d = document.createElement("div");
+    d.className = "shape";
+    d.appendChild(drawShape(s.frets, s.barre));
+    const b = document.createElement("b");
+    b.textContent = s.label;
+    d.appendChild(b);
+    sbox.appendChild(d);
+  }
 
-  $("nowChord").hidden = false;
+  $("cifraTools").hidden = false;
+  $("chordCount").textContent = `${(m.shapes || []).length} acordes`;
+  setCifraView("bars");
+}
+
+function setCifraView(v) {
+  const bars = v === "bars";
+  $("viewBars").classList.toggle("active", bars);
+  $("viewLyrics").classList.toggle("active", !bars);
+  $("nowChord").hidden = !bars;
+  $("cifraBars").hidden = !bars;
+  $("shapesWrap").hidden = !bars || !$("cifraShapes").children.length;
+  $("lyrSoon").hidden = bars;
 }
 
 function renderNotas(notes) {
@@ -258,6 +265,16 @@ $("mainTabs").addEventListener("click", (e) => {
   if (!b) return;
   document.querySelectorAll("#mainTabs button").forEach((t) => t.setAttribute("aria-selected", t === b));
   for (const p of ["cifra", "tab", "notas"]) $("panel" + p[0].toUpperCase() + p.slice(1)).classList.toggle("hidden", p !== b.dataset.p);
+});
+
+$("viewBars").addEventListener("click", () => setCifraView("bars"));
+$("viewLyrics").addEventListener("click", () => setCifraView("lyrics"));
+$("copyCifra").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(AN?.cifraText || "");
+    $("copyCifra").textContent = "Copiado!";
+    setTimeout(() => ($("copyCifra").textContent = "Copiar"), 1200);
+  } catch (_) {}
 });
 
 $("exportBtn").addEventListener("click", () => {
