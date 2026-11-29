@@ -35,15 +35,24 @@ fn default_model(app: AppHandle) -> Option<String> {
 }
 
 /// Abre o seletor de arquivo. kind = "audio" | "model".
+/// Assíncrono + callback: no macOS, abrir o diálogo de forma bloqueante na thread
+/// principal congela a janela (ela espera por si mesma). Aqui o diálogo roda na main
+/// thread e o resultado volta por um canal, sem travar nada.
 #[tauri::command]
-fn pick_file(app: AppHandle, kind: String) -> Option<String> {
+async fn pick_file(app: AppHandle, kind: String) -> Option<String> {
+    let (tx, mut rx) = tauri::async_runtime::channel(1);
     let mut dlg = app.dialog().file();
     dlg = match kind.as_str() {
         "audio" => dlg.add_filter("Áudio", &["wav", "mp3", "m4a", "flac", "ogg", "opus"]),
         "model" => dlg.add_filter("Modelo ONNX", &["onnx"]),
         _ => dlg,
     };
-    dlg.blocking_pick_file()
+    dlg.pick_file(move |fp| {
+        let _ = tx.blocking_send(fp);
+    });
+    rx.recv()
+        .await
+        .flatten()
         .and_then(|p| p.into_path().ok())
         .map(|p| p.to_string_lossy().into_owned())
 }
