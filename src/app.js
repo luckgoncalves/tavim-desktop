@@ -61,16 +61,8 @@ function onProgress(ev) {
 function renderResults(res) {
   $("providers").textContent = res.providers;
   $("doneLine").textContent = `pronto em ${res.totalSecs.toFixed(1)}s (${(res.inputSecs / res.totalSecs).toFixed(2)}x tempo real)`;
-  const box = $("stems");
-  box.innerHTML = "";
-  for (const s of res.stems) {
-    const url = convertFileSrc(s.path);
-    const row = document.createElement("div");
-    row.className = "stem";
-    row.innerHTML = `<span class="name">${s.name}</span><audio controls src="${url}"></audio><a href="${url}" download="${s.name}.wav">baixar</a>`;
-    box.appendChild(row);
-  }
   $("resultsCard").classList.remove("hidden");
+  if (window.Mixer) window.Mixer.load(res.stems);
 }
 
 $("run").addEventListener("click", async () => {
