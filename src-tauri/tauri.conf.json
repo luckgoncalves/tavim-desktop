@@ -28,7 +28,7 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["dmg", "app"],
+    "targets": ["app"],
     "resources": ["onnxruntime/*", "models/*"],
     "icon": [
       "icons/32x32.png",

@@ -107,20 +107,33 @@ echo "==> Compilando o app (pode levar ~10 min na primeira vez)…"
 cargo tauri build
 
 # ---------------------------------------------------------------------------
-# 6) Resultado
+# 6) Empacotar num .dmg SEM Finder/AppleScript (evita o timeout -1712)
 # ---------------------------------------------------------------------------
-DMG="$(ls -t src-tauri/target/release/bundle/dmg/*.dmg 2>/dev/null | head -1 || true)"
-echo
-if [ -n "$DMG" ]; then
-  echo "========================================================"
-  echo " PRONTO! Instalador gerado:"
-  echo "   $ROOT/$DMG"
-  echo
-  echo " Dois cliques no .dmg pra instalar. Na primeira abertura:"
-  echo " botão direito no app → Abrir (porque ainda não é assinado)."
-  echo "========================================================"
-  open "$(dirname "$DMG")" 2>/dev/null || true
-else
-  echo "Build terminou, mas não achei o .dmg. Veja as mensagens acima."
+APP="$(ls -td src-tauri/target/release/bundle/macos/*.app 2>/dev/null | head -1 || true)"
+if [ -z "$APP" ]; then
+  echo "ERRO: não achei o .app em src-tauri/target/release/bundle/macos/."
   exit 1
 fi
+echo "==> App compilado: $APP"
+
+DMG_DIR="src-tauri/target/release/bundle/dmg"
+DMG="$DMG_DIR/Tavim.dmg"
+mkdir -p "$DMG_DIR"
+rm -f "$DMG"
+echo "==> Montando o .dmg (hdiutil, sem Finder)…"
+STAGE="$(mktemp -d)"
+cp -R "$APP" "$STAGE/"
+ln -s /Applications "$STAGE/Applications"   # atalho pra arrastar e instalar
+hdiutil create -volname "Tavim" -srcfolder "$STAGE" -ov -format UDZO "$DMG" >/dev/null
+rm -rf "$STAGE"
+
+echo
+echo "========================================================"
+echo " PRONTO! Instalador gerado:"
+echo "   $ROOT/$DMG"
+echo
+echo " Abra o .dmg e arraste o Tavim pra pasta Applications."
+echo " Primeira abertura do app: botão direito → Abrir"
+echo " (ainda não é assinado)."
+echo "========================================================"
+open "$DMG_DIR" 2>/dev/null || true
