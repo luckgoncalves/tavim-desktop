@@ -149,7 +149,7 @@ function renderCifra(m) {
     // acordes distintos (colapsa repetição = continuação)
     const tokens = [];
     let last = null;
-    for (const c of bar.cells) { if (c && c !== last) tokens.push(c); last = c; }
+    for (const c of bar.cells) { if (!c || c === "N.C.") continue; if (c !== last) tokens.push(c); last = c; }
     const names = tokens.length ? tokens.map((t) => `<span class="cn">${t}</span>`).join("") : `<span class="cn cont">·</span>`;
     cell.innerHTML = `<span class="n">${bar.num}</span>${names}`;
     cell.addEventListener("click", () => { if (window.Mixer) window.Mixer.seek(bar.start); });
@@ -186,8 +186,20 @@ function setCifraView(v) {
 }
 
 function renderNotas(notes) {
-  const rows = notes.map((n) => `<tr><td class="note">${n.name}</td><td>${n.start.toFixed(2)}s</td><td>${n.duration.toFixed(2)}s</td></tr>`).join("");
-  $("notasBox").innerHTML = `<table class="notes"><thead><tr><th>Nota</th><th>Início</th><th>Duração</th></tr></thead><tbody>${rows}</tbody></table>`;
+  // agrupa notas iguais em sequência pra não virar uma lista enorme
+  const groups = [];
+  for (const n of notes) {
+    const last = groups[groups.length - 1];
+    if (last && last.name === n.name) last.count++;
+    else groups.push({ name: n.name, start: n.start, count: 1 });
+  }
+  const distinct = new Set(notes.map((n) => n.name)).size;
+  const pills = groups
+    .map((g) => `<button class="notepill" data-t="${g.start.toFixed(3)}">${g.name}${g.count > 1 ? `<span class="x">×${g.count}</span>` : ""}</button>`)
+    .join("");
+  $("notasBox").innerHTML =
+    `<div class="notes-sum">${notes.length} notas · ${distinct} distintas · ${groups.length} grupos. Clique pra pular até a nota.</div>` +
+    `<div class="noteflow">${pills}</div>`;
 }
 
 function renderExport(m) {
@@ -265,6 +277,11 @@ $("mainTabs").addEventListener("click", (e) => {
   if (!b) return;
   document.querySelectorAll("#mainTabs button").forEach((t) => t.setAttribute("aria-selected", t === b));
   for (const p of ["cifra", "tab", "notas"]) $("panel" + p[0].toUpperCase() + p.slice(1)).classList.toggle("hidden", p !== b.dataset.p);
+});
+
+$("notasBox").addEventListener("click", (e) => {
+  const b = e.target.closest(".notepill");
+  if (b && window.Mixer) window.Mixer.seek(parseFloat(b.dataset.t));
 });
 
 $("viewBars").addEventListener("click", () => setCifraView("bars"));

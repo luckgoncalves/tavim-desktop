@@ -117,8 +117,8 @@
 
   function setPlayIcon(on) {
     const p = $("pbPlayIcon"), pa = $("pbPauseIcon");
-    if (p) p.hidden = on;
-    if (pa) pa.hidden = !on;
+    if (p) p.toggleAttribute("hidden", on);      // SVG não reflete .hidden; usa o atributo
+    if (pa) pa.toggleAttribute("hidden", !on);
   }
 
   function tick() {
